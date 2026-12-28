@@ -22,8 +22,7 @@ export const PROJECTS: Project[] = [
       "https://res.cloudinary.com/pa1/image/upload/v1771092206/gradii-2_stnukt.png",
       "https://res.cloudinary.com/pa1/image/upload/v1771092206/gradii-3_iyoqab.png",
     ],
-    thumbnail:
-      "https://gradii.blob.core.windows.net/assets/revamp/revamp-mascot-gradii.png",
+    thumbnail: "/assets/gradii-logo.svg",
   },
   {
     id: "proj-2",
