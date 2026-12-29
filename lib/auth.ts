@@ -40,3 +40,13 @@ export async function isSignedIn() {
   const [expires, signature = ""] = session.split(".");
   return same(signature, sign(expires, password)) && Number(expires) > Date.now();
 }
+
+/**
+ * Whether a request carries the API key (MUSE_API_KEY), which lets apps like Muse
+ * in without the password. A short key could be guessed, so it is refused.
+ */
+export function hasApiKey(request: Request) {
+  const key = process.env.MUSE_API_KEY;
+  const given = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  return !!key && key.length >= 32 && !!given && same(given, key);
+}

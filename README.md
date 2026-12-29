@@ -78,6 +78,23 @@ Built by **Pawan Kamat**, a Front End Developer with a keen eye for modern desig
 
 Without a database, the public site shows the starter content in `constants.ts` and `data/magazine.ts`.
 
+## Controlling it from Muse
+
+`/api/mcp` is an MCP server that can edit everything in `/life` and `/admin`: log a day, attach links, songs and photos, manage habits, goals and the wishlist, and add, change, reorder, archive or delete projects and magazine pages.
+
+1. Set `MUSE_API_KEY` in `.env.local` and in Vercel, then redeploy. It must be at least 32 characters; `openssl rand -hex 32` makes one. Change it to cut off access.
+2. In Muse, ask for a custom connector to `https://<your domain>/api/mcp` (remote MCP server, streamable HTTP, bearer token). Enter the key only in the secure prompt, never in the chat. Use the domain the site ends up on, since a redirect can drop the key.
+
+The same tools work over plain HTTP, for iPhone Shortcuts or scripts. `GET /api/tools` lists them with their inputs:
+
+```sh
+curl -X POST https://<your domain>/api/tools/log_day \
+  -H "Authorization: Bearer $MUSE_API_KEY" -H "Content-Type: application/json" \
+  -d '{"habits": {"Train": true}, "journal": "Bench 3x8 at 60 kg"}'
+```
+
+The journal covers 2027 only. Before then, pass `"test": true` to write to the planner's test mode.
+
 ## Local Development
 
 - Install dependencies: `npm install`

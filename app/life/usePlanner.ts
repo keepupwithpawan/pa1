@@ -3,6 +3,8 @@ import type { Docs } from "./model";
 import { isTestId, realView } from "./testMode";
 
 const LOCAL_KEY = "p27";
+// Muse can add entries while the planner is open, so look for them this often.
+const REFRESH = 20_000;
 
 const readLocal = (): Docs => {
   try {
@@ -133,11 +135,18 @@ export function usePlanner() {
       else if (live.synced) load();
     };
     const onOnline = () => flush();
+    const refresh = () => {
+      if (!document.hidden && live.synced && !live.unsaved.size) load();
+    };
 
     load();
+    const timer = setInterval(refresh, REFRESH);
+    addEventListener("focus", refresh);
     addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      clearInterval(timer);
+      removeEventListener("focus", refresh);
       removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onVisibility);
     };
