@@ -1,5 +1,15 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {};
+const privatePage = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+];
+
+const nextConfig: NextConfig = {
+  headers: async () => [
+    { source: "/life/:path*", headers: privatePage },
+    { source: "/admin/:path*", headers: privatePage },
+  ],
+};
 
 export default nextConfig;

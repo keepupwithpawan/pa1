@@ -61,14 +61,22 @@ Built by **Pawan Kamat**, a Front End Developer with a keen eye for modern desig
 
 ---
 
-## App Router Routes
+## Routes
 
-This project now uses folder-based routing with the Next.js App Router.
+- `/` and `/magazine`: the public site, filled from Supabase
+- `/admin`: add, edit, reorder and archive projects and magazine pages (password)
+- `/life`: private planner (password)
 
-- `app/page.tsx` -> `/`
-- Add a new route by creating a folder under `app` and adding `page.tsx`.
-  - Example: `app/about/page.tsx` -> `/about`
-  - Example: `app/projects/page.tsx` -> `/projects`
+## Database
+
+1. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
+2. Set these in `.env.local` and in Vercel:
+   - `LIFE_PASSWORD`: the password for `/admin` and `/life`
+   - `SUPABASE_URL`: your project URL
+   - `SUPABASE_SECRET_KEY`: a secret key (server only, never prefix it with `NEXT_PUBLIC_`)
+3. Open `/admin` and choose **Import current content**.
+
+Without a database, the public site shows the starter content in `constants.ts` and `data/magazine.ts`.
 
 ## Local Development
 

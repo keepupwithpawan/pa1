@@ -501,6 +501,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                     ))}
                   </div>
                 </motion.div>
+                {project.link && (
                 <motion.a
                   href={project.link}
                   target="_blank"
@@ -515,6 +516,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                     className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                   />
                 </motion.a>
+                )}
               </motion.div>
 
               <div
@@ -571,6 +573,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                       : project.description}
                   </div>
                 </motion.div>
+                {project.techStack.length > 0 && (
                 <motion.div
                   className={`${isMobile ? "relative w-full" : "md:absolute md:w-60"} ${getGlassCardClass(isDark)}`}
                   custom={{
@@ -600,6 +603,8 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                     ))}
                   </div>
                 </motion.div>
+                )}
+                {project.palette.length > 0 && (
                 <motion.div
                   className={`${isMobile ? "relative w-full" : "md:absolute md:w-60"} cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${getGlassCardClass(isDark)}`}
                   custom={{
@@ -637,6 +642,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                     )}
                   </div>
                 </motion.div>
+                )}
               </div>
             </motion.div>
           )}

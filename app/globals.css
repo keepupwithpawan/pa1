@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the theme toggle, not the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-accent: #004f2d;
   --font-sans: Helvetica, Inter, sans-serif;

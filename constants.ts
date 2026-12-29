@@ -1,4 +1,6 @@
-import { Project } from "./types";
+import { Project, SiteSettings } from "./types";
+
+// Starter content: shown until it is imported into the database from /admin.
 
 export const PROJECTS: Project[] = [
   {
@@ -22,7 +24,7 @@ export const PROJECTS: Project[] = [
       "https://res.cloudinary.com/pa1/image/upload/v1771092206/gradii-2_stnukt.png",
       "https://res.cloudinary.com/pa1/image/upload/v1771092206/gradii-3_iyoqab.png",
     ],
-    thumbnail: "/assets/gradii-logo.svg",
+    thumbnail: "/assets/gradii-logo.png",
   },
   {
     id: "proj-2",
@@ -99,3 +101,10 @@ export const PROJECTS: Project[] = [
       "https://res.cloudinary.com/pa1/image/upload/v1771096698/yana-dark-thumbnail_cbwlru.png",
   },
 ];
+
+export const SETTINGS: SiteSettings = {
+  name: "Pawan Kamat",
+  tagline: "Front End Developer based in Mumbai",
+  resumeUrl:
+    "https://drive.google.com/file/d/1g3xoGs944mBZ6kO9BpB6Hoe-VTa5iixL/view?usp=sharing",
+};

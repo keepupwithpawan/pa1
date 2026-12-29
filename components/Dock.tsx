@@ -12,6 +12,7 @@ import { Moon, Sun, FileText, BookOpen } from "lucide-react";
 
 interface DockProps {
   projects: Project[];
+  resumeUrl: string;
   activeProjectId: string | null;
   onSelect: (id: string) => void;
   isDark: boolean;
@@ -95,6 +96,7 @@ const DockItem: React.FC<DockItemProps> = ({
 
 export const Dock: React.FC<DockProps> = ({
   projects,
+  resumeUrl,
   activeProjectId,
   onSelect,
   isDark,
@@ -176,7 +178,7 @@ export const Dock: React.FC<DockProps> = ({
 
           {/* View Resume */}
           <a
-            href="https://drive.google.com/file/d/1g3xoGs944mBZ6kO9BpB6Hoe-VTa5iixL/view?usp=sharing"
+            href={resumeUrl}
             target="_blank"
             rel="noreferrer"
             className={`flex items-center justify-center ${isXS ? "w-7 h-7" : "w-9 h-9 md:w-12 md:h-12"} cursor-pointer rounded-lg transition-colors group relative ${
