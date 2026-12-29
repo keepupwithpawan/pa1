@@ -479,13 +479,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                       >
                         <button
                           onClick={prevImage}
-                          className="bg-white/90 p-3 rounded-full hover:bg-white transition-all active:scale-95 pointer-events-auto shadow-sm"
+                          className={`p-3 rounded-full transition-all active:scale-95 pointer-events-auto shadow-sm ${isDark ? "bg-zinc-900/90 text-white hover:bg-zinc-800" : "bg-white/90 text-black hover:bg-white"}`}
                         >
                           <ChevronLeft size={22} />
                         </button>
                         <button
                           onClick={nextImage}
-                          className="bg-white/90 p-3 rounded-full hover:bg-white transition-all active:scale-95 pointer-events-auto shadow-sm"
+                          className={`p-3 rounded-full transition-all active:scale-95 pointer-events-auto shadow-sm ${isDark ? "bg-zinc-900/90 text-white hover:bg-zinc-800" : "bg-white/90 text-black hover:bg-white"}`}
                         >
                           <ChevronRight size={22} />
                         </button>
