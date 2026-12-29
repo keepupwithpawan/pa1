@@ -20,8 +20,10 @@ export function MoveButtons({ index, count, name, disabled, onMove }: { index: n
   );
 }
 
-/** Upload from this device, or paste an address. */
-export function AddImages({ multiple, onAdd }: { multiple?: boolean; onAdd: (urls: string[]) => void }) {
+type Prepare = (file: File) => Promise<File>;
+
+/** Upload from this device, or paste an address. `prepare` can change a photo before it is uploaded. */
+export function AddImages({ multiple, prepare, onAdd }: { multiple?: boolean; prepare?: Prepare; onAdd: (urls: string[]) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +33,7 @@ export function AddImages({ multiple, onAdd }: { multiple?: boolean; onAdd: (url
     if (!files.length) return;
     setBusy(true);
     setError("");
-    const results = await Promise.allSettled(files.map((f) => uploadImage(f)));
+    const results = await Promise.allSettled(files.map(async (f) => uploadImage(prepare ? await prepare(f) : f)));
     const urls = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
     const failed = results.find((r) => r.status === "rejected");
     if (urls.length) onAdd(urls);
@@ -80,7 +82,7 @@ export function AddImages({ multiple, onAdd }: { multiple?: boolean; onAdd: (url
   );
 }
 
-export function ImageField({ label, hint, value, onChange }: { label: string; hint?: string; value?: string; onChange: (url: string) => void }) {
+export function ImageField({ label, hint, value, prepare, onChange }: { label: string; hint?: string; value?: string; prepare?: Prepare; onChange: (url: string) => void }) {
   return (
     <div role="group" aria-label={label}>
       <p className="mb-1.5 text-sm font-medium">{label}</p>
@@ -92,7 +94,7 @@ export function ImageField({ label, hint, value, onChange }: { label: string; hi
             <IconButton label={`Remove ${label.toLowerCase()}`} className="absolute -top-2 -right-2 size-6! border border-black/20 bg-white dark:bg-black" onClick={() => onChange("")}><X size={12} /></IconButton>
           </div>
         )}
-        <div className="flex-1"><AddImages onAdd={([url]) => onChange(url)} /></div>
+        <div className="flex-1"><AddImages prepare={prepare} onAdd={([url]) => onChange(url)} /></div>
       </div>
     </div>
   );

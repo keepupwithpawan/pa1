@@ -2,6 +2,7 @@
 
 import { ProjectDetail } from "@/components/ProjectDetail";
 import { Field, inputClass } from "@/components/ui";
+import { fitIcon } from "@/lib/icon";
 import type { Project } from "@/types";
 import { saveProject } from "./actions";
 import { Editor } from "./Editor";
@@ -46,8 +47,8 @@ export function ProjectEditor({ project, isDark, onClose }: { project: Project; 
               onChange={(images) => patch({ images: images.map((i) => i.src) })}
             />
           </div>
-          <ImageField label="Dock icon" hint="A square image. Without one, the first photo is used." value={draft.thumbnail} onChange={(thumbnail) => patch({ thumbnail })} />
-          <ImageField label="Dock icon for dark mode" hint="Optional." value={draft.thumbnailDark} onChange={(thumbnailDark) => patch({ thumbnailDark })} />
+          <ImageField label="Dock icon" hint="Uploads are resized to match the other icons. Without one, the first photo is used." prepare={fitIcon} value={draft.thumbnail} onChange={(thumbnail) => patch({ thumbnail })} />
+          <ImageField label="Dock icon for dark mode" hint="Optional." prepare={fitIcon} value={draft.thumbnailDark} onChange={(thumbnailDark) => patch({ thumbnailDark })} />
           <Field label="Live link" hint="Leave empty to hide the arrow button.">
             <input type="url" className={inputClass} placeholder="https://" value={draft.link} onChange={(e) => patch({ link: e.target.value })} />
           </Field>

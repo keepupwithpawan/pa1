@@ -85,7 +85,7 @@ export const portfolioTools = [
       palette: z.array(color).optional(),
       link: z.union([webLink, sitePath, z.literal("")]).optional().describe("Live link. Empty hides the button."),
       images: z.array(image).min(1).optional().describe("At least one is needed for a new project."),
-      thumbnail: z.union([image, z.literal("")]).optional().describe("Square dock icon. Empty uses the first photo."),
+      thumbnail: z.union([image, z.literal("")]).optional().describe("Dock icon: a 512x512 transparent PNG or WebP with the logo centred, filling at most 80% of the width and 62% of the height, so it matches the others. Empty uses the first photo."),
       thumbnailDark: z.union([image, z.literal("")]).optional().describe("Dock icon for dark mode."),
     }),
     kind: "write",
