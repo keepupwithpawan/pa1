@@ -80,3 +80,8 @@ body {
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite linear;
 }
+
+/* While the page is only a picture on the monitor, skip its costly glass blur. */
+[data-page][inert] * {
+  backdrop-filter: none !important;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   motion,
@@ -338,14 +339,14 @@ export function PageBody({ content }: { content: PageContent }) {
           <h1 className="mgz-serif text-4xl md:text-6xl font-bold text-white whitespace-pre-line">
             {content.headline}
           </h1>
-          <a
+          <Link
             href="/"
             className="absolute bottom-0 left-0 hover:opacity-80 transition-opacity z-20 cursor-pointer"
           >
             <span className="block mgz-serif text-xl md:text-3xl font-bold px-8 py-6 bg-white text-[#472f7a]">
               pa1.
             </span>
-          </a>
+          </Link>
         </div>
         <div
           className="w-full h-[60%] flex bg-cover bg-center"

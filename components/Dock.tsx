@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import {
   motion,
   useMotionValue,
@@ -155,7 +156,7 @@ export const Dock: React.FC<DockProps> = ({
           className={`flex items-center ${isXS ? "gap-0.5" : "gap-1"} flex-shrink-0`}
         >
           {/* My Magazine */}
-          <a
+          <Link
             href="/magazine"
             className={`flex items-center justify-center ${isXS ? "w-7 h-7" : "w-9 h-9 md:w-12 md:h-12"} cursor-pointer rounded-lg transition-colors group relative ${
               isDark ? "hover:bg-white/10" : "hover:bg-black/5"
@@ -174,7 +175,7 @@ export const Dock: React.FC<DockProps> = ({
             >
               My Magazine
             </div>
-          </a>
+          </Link>
 
           {/* View Resume */}
           <a
