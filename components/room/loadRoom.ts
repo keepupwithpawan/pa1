@@ -108,12 +108,21 @@ const isModest = () =>
 const all = async <K extends string>(names: readonly K[], load: (name: K) => Promise<Texture>) =>
   Object.fromEntries(await Promise.all(names.map(async (n) => [n, await load(n)]))) as Record<K, Texture>;
 
-export async function loadRoom(): Promise<RoomData> {
+const TEXTURES = ["floor", "teal", "white", "marble", "fluted", "rug", "knit", "decals"] as const;
+
+/** `onProgress` hears how much has arrived, from 0 to 1. */
+export async function loadRoom(onProgress: (done: number) => void): Promise<RoomData> {
   const size = isModest() ? "-small" : "";
+  let arrived = 0;
+  const count = async <T,>(file: Promise<T>) => {
+    const loaded = await file;
+    onProgress(++arrived / (1 + LAYERS.length + TEXTURES.length));
+    return loaded;
+  };
   const [geometry, lights, textures] = await Promise.all([
-    loadGeometry(),
-    all(LAYERS, (n) => loadTexture(`light-${n}${size}`, true)),
-    all(["floor", "teal", "white", "marble", "fluted", "rug", "knit", "decals"], (n) => loadTexture(n)),
+    count(loadGeometry()),
+    all(LAYERS, (n) => count(loadTexture(`light-${n}${size}`, true))),
+    all(TEXTURES, (n) => count(loadTexture(n))),
   ]);
   const { width, height } = lights.day.image as ImageBitmap;
   return { ...geometry, lights, lightSize: { width, height }, textures: { ...textures, screen: textures.decals } };

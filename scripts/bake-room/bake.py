@@ -160,41 +160,61 @@ bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0, correct_aspect=False, scale_to_bounds=False)
 bpy.ops.object.mode_set(mode="OBJECT")
-# That cuts the round helmet into shards, and the joins show in the gloss. Each of
-# its pieces is opened flat like half an orange peel instead, one half per side.
-HELMET = Vector(to_blender((1.6, 2.42, 0.86)))
+# That cuts round things into shards, and the joins show. The ones seen close up are
+# opened flat instead, like an orange peeled in halves or the label off a can.
+# Where, how far it reaches, its radius, and which way the halves face.
+ROUND = [
+    ((1.6, 2.42, 0.86), 0.24, 0.17, "x"),  # helmet
+    ((-0.565, 1.44, 0.14), 0.055, 0.04, "z"),  # speaker
+    ((-1.175, 1.437, 0.205), 0.065, 0.045, "z"),  # pouch
+    ((-0.63, 0.77, 0.42), 0.065, 0.045, "z"),  # mouse
+    ((-0.665, 1.468, 0.17), 0.06, 0.0316, "label"),  # can
+]
+count = 0
 for o in objects:
-    if part(o) != "detail" or surface(o) != "gloss":
+    if surface(o) not in ("gloss", "decals"):
         continue
     b = bmesh.new()
     b.from_mesh(o.data)
     layer = b.loops.layers.uv["light"]
-    near = lambda f: all(abs(a) < 0.24 for a in f.calc_center_median() - HELMET)
     size = lambda f: abs(sum(p[layer].uv.cross(q[layer].uv) for p, q in zip(f.loops, [*f.loops[1:], f.loops[0]]))) / 2
-    others = [f for f in b.faces if not near(f)]
-    scale = math.sqrt(sum(size(f) for f in others) / sum(f.calc_area() for f in others))
-    left, peeled = {f for f in b.faces if near(f)}, 0
-    while left:
-        piece, edge = set(), [left.pop()]
-        while edge:
-            f = edge.pop()
-            piece.add(f)
-            for other in {g for e in f.edges for g in e.link_faces} & left:
-                left.discard(other)
-                edge.append(other)
-        if len(piece) < 60:
-            continue
-        peeled += 1
-        for f in piece:
-            side = 1 if f.calc_center_median().x > HELMET.x else -1
-            for corner in f.loops:
-                x, y, z = corner.vert.co - HELMET
-                around = math.hypot(y, z) or 1e-9
-                turn = math.atan2(around, x * side) * 0.17 * scale * 1.4
-                corner[layer].uv = (y / around * turn + side * 10, z / around * turn + peeled * 10)
+    scale = math.sqrt(sum(size(f) for f in b.faces) / sum(f.calc_area() for f in b.faces)) * 1.4
+    for place, reach, radius, facing in ROUND:
+        middle = Vector(to_blender(place))
+        left = {f for f in b.faces if all(abs(v) < reach for v in f.calc_center_median() - middle)}
+        if facing == "label":
+            left = {f for f in left if abs(f.normal.z) < 0.8 and (f.calc_center_median() - middle).xy.length > radius * 0.8}
+        while left:
+            piece, edge = set(), [left.pop()]
+            while edge:
+                f = edge.pop()
+                piece.add(f)
+                for other in {g for e in f.edges for g in e.link_faces} & left:
+                    left.discard(other)
+                    edge.append(other)
+            if len(piece) < 50:
+                continue
+            count += 1
+            for f in piece:
+                centre = f.calc_center_median() - middle
+                # Blender's y runs away from the window's side of the room.
+                side = 1 if (centre.x if facing == "x" else -centre.y) > 0 else -1
+                turned = math.atan2(centre.x, -centre.y)
+                for corner in f.loops:
+                    x, y, z = corner.vert.co - middle
+                    if facing == "label":
+                        turn = math.atan2(x, -y)
+                        turn += math.tau * round((turned - turn) / math.tau)
+                        u, v = turn * radius, z
+                    else:
+                        out, along = (x, y) if facing == "x" else (-y, x)
+                        around = math.hypot(along, z) or 1e-9
+                        bend = math.atan2(around, out * side) * radius
+                        u, v = along / around * bend + side * 10, z / around * bend
+                    corner[layer].uv = (u * scale, (v + count * 10) * scale)
     b.to_mesh(o.data)
     b.free()
-    say("peeled", peeled, "helmet pieces")
+say("peeled", count, "round pieces")
 # Pleats and folds would be cut into slivers, so cloth keeps its own flat layout.
 for o in objects:
     size = {"curtain": (0.72, 2.13), "knit": (0.8, 1.05), "shade": (0.37, 0.13)}.get(surface(o))
@@ -215,10 +235,56 @@ for o in objects:
     covered = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]).sum() / 2
     scale = math.sqrt(sum(p.area for p in m.polygons) / covered)
     m.uv_layers["light"].data.foreach_set("uv", uv * scale * (1 if part(o) in ("room", "chair", "fan") else 2.2))
-bpy.ops.object.mode_set(mode="EDIT")
-bpy.ops.uv.select_all(action="SELECT")
-bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=2.5 / args.size)
-bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def pack():
+    """Upright, as a thin strip at an angle comes out dashed."""
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=2.5 / args.size)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def widen(least):
+    """Makes every piece at least so wide, so that thin edges get light of their own."""
+    widened = 0
+    for o in objects:
+        b = bmesh.new()
+        b.from_mesh(o.data)
+        layer = b.loops.layers.uv["light"]
+        left = set(b.faces)
+        while left:
+            piece, edge = [], [left.pop()]
+            while edge:
+                f = edge.pop()
+                piece.append(f)
+                for corner in f.loops:
+                    for other in corner.edge.link_loops:
+                        if other.face not in left:
+                            continue
+                        mine = (corner[layer].uv, corner.link_loop_next[layer].uv)
+                        theirs = (other[layer].uv, other.link_loop_next[layer].uv)
+                        if other.vert != corner.vert:
+                            theirs = theirs[::-1]
+                        if all((p - q).length < 1e-6 for p, q in zip(mine, theirs)):
+                            left.discard(other.face)
+                            edge.append(other.face)
+            spots = [corner[layer] for f in piece for corner in f.loops]
+            for axis in (0, 1):
+                low, high = min(s.uv[axis] for s in spots), max(s.uv[axis] for s in spots)
+                if high - low < least:
+                    widened += 1
+                    grow = least / max(high - low, 1e-7)
+                    for s in spots:
+                        s.uv[axis] = low + (s.uv[axis] - low) * grow
+        b.to_mesh(o.data)
+        b.free()
+    say("widened", widened, "thin pieces")
+
+
+pack()
+widen(3 / args.size)
+pack()
 for name in ("room|white", "detail|paint"):
     o = bpy.data.objects[name]
     points = [v.co for v in o.data.vertices]

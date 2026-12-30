@@ -10,6 +10,7 @@ interface Region {
 
 const SIZE = 2048;
 const GAP = 6;
+const STRIP = 8;
 
 /**
  * Every bit of lettering and every small picture in the room shares one image,
@@ -21,8 +22,8 @@ function createSheet() {
   const c = canvas.getContext("2d")!;
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  const rows: { x: number; y: number; h: number }[] = [];
-  let bottom = GAP;
+  // How far down each strip of the sheet is taken.
+  const filled = new Array<number>(SIZE / STRIP).fill(0);
   const stored = new Map<string, Region>();
   return {
     texture,
@@ -37,18 +38,20 @@ function createSheet() {
       const picture = own.toDataURL();
       const known = stored.get(picture);
       if (known) return known;
-      // The lowest row it fits in without wasting much, or a new one.
-      let row = rows.filter((r) => r.h >= h && r.h < h + 150 && r.x + w + GAP <= SIZE).sort((a, b) => a.h - b.h)[0];
-      if (!row) {
-        if (bottom + h > SIZE) throw new Error("The decal sheet is full");
-        rows.push((row = { x: GAP, y: bottom, h: Math.ceil(h / 64) * 64 }));
-        bottom += row.h + GAP;
+      // Slid along to wherever it can sit highest.
+      const strips = Math.ceil((w + GAP) / STRIP);
+      let [first, y] = [0, Infinity];
+      for (let i = 0; i + strips <= filled.length; i++) {
+        const top = Math.max(...filled.slice(i, i + strips));
+        if (top < y) [first, y] = [i, top];
       }
-      const { x, y } = row;
+      if (y + h + GAP > SIZE) throw new Error("The decal sheet is full");
+      filled.fill(y + h + GAP, first, first + strips);
+      const x = first * STRIP + GAP / 2;
+      y += GAP / 2;
       const region = { x, y, w, h };
       c.drawImage(own, x - 2, y - 2);
       stored.set(picture, region);
-      row.x += w + GAP;
       texture.needsUpdate = true;
       return region;
     },

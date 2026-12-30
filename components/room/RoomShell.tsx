@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, DoorOpen, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { useSiteTheme } from "@/lib/useSiteTheme";
 import type { Mood } from "./Room";
+import { Loader } from "./Loader";
 import * as sound from "./sound";
 import { CLOSE_UPS, CURIOS, type Action, type CloseUp, type View } from "./spots";
 
@@ -34,6 +35,8 @@ const fade = {
 };
 
 const MUTED = "room-muted";
+/** How much of the wait is over once the page's own code runs. */
+const CODE = 0.2;
 const TOTAL = Object.keys(CURIOS).length;
 const LOOKS: [CloseUp, string][] = [
   ["board", "Look at the wire board"],
@@ -85,6 +88,10 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
   const [settled, setSettled] = useState(!startsInRoom);
   const [wanted, setWanted] = useState(startsInRoom);
   const [ready, setReady] = useState(false);
+  const [progress, setProgress] = useState(0);
+  // The loader has all its lights on, and then has faded away.
+  const [lit, setLit] = useState(!startsInRoom);
+  const [open, setOpen] = useState(!startsInRoom);
   const [failed, setFailed] = useState(false);
   // The room opens at night whatever theme the portfolio is in. The fan waits to
   // be switched on, so that a still room needs no drawing at all.
@@ -106,6 +113,8 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
   };
   const enter = () => {
     goTo("page");
+    setLit(true);
+    setOpen(true);
     if (!ready) setSettled(true);
   };
   const leave = () => {
@@ -115,6 +124,7 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
   };
   const fail = () => {
     setFailed(true);
+    setLit(true);
     setView("page");
     setSettled(true);
   };
@@ -143,6 +153,9 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
     if (!document.createElement("canvas").getContext("webgl2") || !("DecompressionStream" in window)) fail();
   }, []);
 
+  // Code has arrived and is running; the room itself is still to come.
+  useEffect(() => setProgress(CODE), []);
+
   useEffect(() => sound.setNight(mood.night), [mood.night]);
 
   // If the visitor stepped out before the room had loaded, go now.
@@ -167,8 +180,8 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const curtain = !ready && !settled;
-  const outside = ready && view !== "page";
+  const loading = !lit;
+  const outside = ready && lit && view !== "page";
   const curio = held ? CURIOS[held] : null;
 
   const soundButton = (style: string) => (
@@ -184,7 +197,15 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
 
   return (
     <div className="fixed inset-0 isolate overflow-hidden bg-black font-sans">
-      <div ref={page} data-page inert={!settled} style={{ transformOrigin: "0 0" }} className="absolute inset-0 overflow-hidden bg-white">
+      {/* Hidden until the room is drawn, or it would show first. Its dock and pop-ups
+          may only cover the room's own buttons once it fills the window. */}
+      <div
+        ref={page}
+        data-page
+        inert={!settled}
+        style={{ transformOrigin: "0 0" }}
+        className={`absolute inset-0 overflow-hidden bg-white ${settled ? "" : "isolate"} ${ready || settled ? "" : "invisible"}`}
+      >
         {children}
       </div>
 
@@ -208,6 +229,8 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
               onAction={act}
               onMiss={() => setHeld(null)}
               onArrive={() => setSettled(true)}
+              onProgress={(done) => setProgress(CODE + (1 - CODE) * done)}
+              open={open}
               onReady={() => setReady(true)}
               onError={fail}
             />
@@ -304,24 +327,11 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
         </AnimatePresence>
       </div>
 
-      <AnimatePresence initial={false}>
-        {curtain && (
-          <motion.div
-            key="curtain"
-            data-curtain
-            exit={{ opacity: 0, transition: { duration: 1.4 } }}
-            className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-[#0d0b0a] text-white"
-          >
-            <p className="font-serif text-4xl italic tracking-wide md:text-5xl">{name}</p>
-            <p className="animate-pulse text-[13px] text-white/70">Switching on the lights</p>
-            <button onClick={enter} className={`${roomPill} px-5 py-2.5`}>
-              Skip to the portfolio
-            </button>
-          </motion.div>
-        )}
+      <AnimatePresence initial={false} onExitComplete={() => setOpen(true)}>
+        {loading && <Loader key="loader" name={name} progress={progress} ready={ready} onLit={() => setLit(true)} onSkip={enter} />}
       </AnimatePresence>
       <noscript>
-        <style>{"[data-curtain]{display:none!important}"}</style>
+        <style>{"[data-loader]{display:none!important}[data-page]{visibility:visible!important}"}</style>
       </noscript>
     </div>
   );

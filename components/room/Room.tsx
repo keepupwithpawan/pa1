@@ -30,6 +30,8 @@ export interface RoomProps {
   onMiss: () => void;
   onArrive: () => void;
   onReady: () => void;
+  /** The loader has faded. Until then the camera holds still, to match its lights. */
+  open: boolean;
   page: RefObject<HTMLElement | null>;
   tag: RefObject<HTMLElement | null>;
 }
@@ -207,7 +209,7 @@ export function Room({ room, slow, ...props }: RoomProps & { room: RoomData; slo
     const up = (e: PointerEvent) => pointers.delete(e.pointerId);
     const move = (e: PointerEvent) => {
       if (latest.current.settled) return;
-      if (e.pointerType === "mouse") rig.pointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+      if (e.pointerType === "mouse" && latest.current.open) rig.pointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
       const last = pointers.get(e.pointerId);
       if (last) {
         const before = pointers.size === 2 ? spread() : 0;

@@ -112,6 +112,7 @@ To rebuild the room:
 1. Run `npm run dev` and open `/dev-room`, which downloads `room-source.glb`. The page doesn't exist in production.
 2. With Python 3.11, run `pip install bpy==4.5.* pillow` once (about 800 MB).
 3. Run `python scripts/bake-room/bake.py room-source.glb public/room`. It uses the graphics card if it can. Add `--size 1024 --samples 64` for a quick draft.
+4. Run `node scripts/loader-lights.mjs` (Node 22.18 or newer), which tells the loader which fairy lights are in sight.
 
 The city sounds are edited from two recordings by Sukanta Majumdar, both [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and so are the edited files `public/room/city-day.mp3` and `city-night.mp3`: [morning in Kolkata](https://archive.org/details/rec_kolkata_chittaranjan_colony.mp3_2021_11_30_00_49_02) and [late night in Pune](https://archive.org/details/rec_mobilemic19_2022_02_23_22_23_16). The credit in the room has to stay visible. The music is generated in `components/room/sound.ts`.
 

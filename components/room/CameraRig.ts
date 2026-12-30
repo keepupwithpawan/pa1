@@ -1,9 +1,10 @@
 import { MathUtils, Matrix4, Quaternion, Vector3, Vector4, type PerspectiveCamera } from "three";
+import { ANGLE, eyeFrom, lens, lookAt } from "./framing";
 import { SCREEN, pageSize, screenWidth } from "./layout";
 import { CLOSE_UPS, type View } from "./spots";
 
 const UP = new Vector3(0, 1, 0);
-const { clamp, damp, mapLinear, degToRad } = MathUtils;
+const { clamp, damp, degToRad } = MathUtils;
 /** Starts and stops with no jolt at all: speed and acceleration are zero at both ends. */
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -27,6 +28,7 @@ export class CameraRig {
   private matrix = new Matrix4();
   private clip = new Matrix4();
   private drawn = new Matrix4();
+  private tag: HTMLElement | null = null;
   private point = new Vector4();
 
   constructor(
@@ -45,8 +47,7 @@ export class CameraRig {
     c.near = 0.03;
     c.far = 12;
     c.aspect = aspect;
-    // Tall phones need a wider lens to fit the room in.
-    c.fov = clamp(mapLinear(aspect, 0.5, 1.5, 74, 50), 50, 74);
+    c.fov = lens(aspect);
     c.updateProjectionMatrix();
     this.drawn.identity();
   }
@@ -90,11 +91,8 @@ export class CameraRig {
     }
     let yaw: number, pitch: number, radius: number;
     if (this.view === "room") {
-      // Narrow windows can't fit the whole room, so they favour the desk.
-      this.look.set(clamp(mapLinear(aspect, 0.5, 1.5, -0.5, -0.08), -0.5, -0.08), 1.3, 0.7);
-      yaw = 0.17;
-      pitch = 0.05;
-      radius = 3.05;
+      this.look.set(...lookAt(aspect));
+      ({ yaw, pitch, radius } = ANGLE);
     } else {
       const { eye, look } = CLOSE_UPS[this.view];
       this.look.set(...look);
@@ -106,9 +104,11 @@ export class CameraRig {
     yaw += n.yaw + n.px * 0.022;
     pitch += n.pitch - n.py * 0.014;
     radius *= n.zoom;
-    this.eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-    this.eye.multiplyScalar(radius).add(this.look);
-    if (this.view === "room") this.eye.x = clamp(this.eye.x, -0.8, 1.15);
+    if (this.view === "room") this.eye.set(...eyeFrom(this.look.toArray(), yaw, pitch, radius));
+    else {
+      this.eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+      this.eye.multiplyScalar(radius).add(this.look);
+    }
     this.turn.setFromRotationMatrix(this.matrix.lookAt(this.eye, this.look, UP));
   }
 
@@ -139,15 +139,16 @@ export class CameraRig {
 
   /**
    * Gives the browser the same perspective as a CSS matrix, so the live page
-   * sits on the monitor. Skipped when the camera hasn't moved.
+   * sits on the monitor. Skipped when the camera hasn't moved and the tag isn't new.
    */
   place(page: HTMLElement, tag: HTMLElement | null, width: number, height: number) {
     this.clip.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
-    if (this.clip.equals(this.drawn)) {
+    if (this.clip.equals(this.drawn) && tag === this.tag) {
       page.style.willChange = "auto"; // redrawn once more, crisply
       return;
     }
     this.drawn.copy(this.clip);
+    this.tag = tag;
     const size = pageSize(width / height);
     const { x, y, z } = SCREEN.center;
     const column = (vx: number, vy: number, vz: number, vw: number) => {

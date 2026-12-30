@@ -15,12 +15,17 @@ function drawsInSoftware() {
   return /swiftshader|llvmpipe|softpipe|basic render/i.test(name);
 }
 
-export default function RoomScene({ onError, ...props }: RoomProps & { onError: () => void }) {
+interface Props extends RoomProps {
+  onProgress: (done: number) => void;
+  onError: () => void;
+}
+
+export default function RoomScene({ onProgress, onError, ...props }: Props) {
   const [room, setRoom] = useState<RoomData>();
   const [slow] = useState(drawsInSoftware);
   useEffect(() => {
     let gone = false;
-    loadRoom().then(
+    loadRoom((done) => !gone && onProgress(done)).then(
       (loaded) => !gone && setRoom(loaded),
       (error) => {
         console.error(error);

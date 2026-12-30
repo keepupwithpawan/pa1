@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { CylinderGeometry, InstancedMesh, Object3D, Shape } from "three";
+import { InstancedMesh, LatheGeometry, Object3D, Shape, Vector2 } from "three";
 import { DESK_Y, SCREEN, WARDROBE_X } from "../layout";
 import { Books } from "./Books";
 import { decals, onSheet } from "./decals";
@@ -82,11 +82,8 @@ function Shelf() {
       <Box m={mat.cloth} size={[0.13, 0.022, 0.09]} at={[-0.795, 1.418, 0.2]} />
       <Box m={mat.steel} size={[0.045, 0.1, 0.014]} at={[-0.79, 1.48, 0.17]} rotation-x={-0.12} round={0.004} />
       <Box m={mat.darkGlass} size={[0.036, 0.042, 0.002]} at={[-0.79, 1.5, 0.176]} rotation-x={-0.12} />
-      <Rod m={mat.cork} r={0.042} h={0.008} at={[-0.665, 1.41, 0.17]} />
-      <group position={[-0.665, 1.468, 0.17]}>
-        <Rod m={mat.steel} r={0.029} h={0.104} sides={24} />
-        <Coke />
-      </group>
+      <Rod m={mat.cork} r={0.042} h={0.008} at={[-0.665, 1.41, 0.17]} sides={32} />
+      <Coke />
       <mesh material={mat.black} position={[-0.565, 1.44, 0.14]} scale={[1, 0.75, 0.8]}>
         <sphereGeometry args={[0.045, 18, 14]} />
       </mesh>
@@ -94,24 +91,115 @@ function Shelf() {
   );
 }
 
+/** Outline of the can from the shoulder down: radius and height. */
+const CAN: [number, number][] = [
+  [0.0263, 0.1055], [0.0268, 0.1035], [0.0285, 0.0995], [0.0304, 0.0955], [0.0314, 0.092], [0.0316, 0.088],
+  [0.0316, 0.012], [0.0311, 0.008], [0.0296, 0.0045], [0.0268, 0.0015],
+];
+
+/** Light and dark bands, as brushed aluminium reflects a room. Drawn, as the lighting is baked. */
+function aluminium(c: CanvasRenderingContext2D, w: number, h: number) {
+  const metal = c.createLinearGradient(0, 0, w, 0);
+  const bands: [number, string][] = [
+    [0, "#4d5155"], [0.12, "#6d7175"], [0.18, "#a9adb1"], [0.215, "#f6f7f8"], [0.25, "#e4e6e8"], [0.29, "#a4a8ac"],
+    [0.36, "#8b8f94"], [0.46, "#a9adb1"], [0.54, "#c3c6c9"], [0.62, "#b0b4b8"], [0.66, "#dfe1e3"], [0.695, "#ffffff"],
+    [0.73, "#c9ccd0"], [0.78, "#7f8388"], [0.86, "#565a5f"], [0.9, "#83878b"], [1, "#4d5155"],
+  ];
+  bands.forEach(([at, color]) => metal.addColorStop(at, color));
+  c.fillStyle = metal;
+  c.fillRect(-2, -2, w + 4, h + 4);
+  for (let i = 0; i < 260; i++) {
+    c.fillStyle = i % 2 ? "rgba(255,255,255,.05)" : "rgba(40,45,52,.05)";
+    c.fillRect((i * 97.31) % w, 0, 1 + (i % 3) * 0.5, h);
+  }
+  // The shoulder turns up to the light, the foot down to the shelf.
+  const turn = c.createLinearGradient(0, 0, 0, h);
+  turn.addColorStop(0, "rgba(60,64,70,.55)");
+  turn.addColorStop(0.05, "rgba(255,255,255,.45)");
+  turn.addColorStop(0.12, "rgba(255,255,255,.12)");
+  turn.addColorStop(0.17, "rgba(50,55,62,.2)");
+  turn.addColorStop(0.2, "rgba(50,55,62,0)");
+  turn.addColorStop(0.88, "rgba(50,55,62,0)");
+  turn.addColorStop(1, "rgba(40,44,50,.65)");
+  c.fillStyle = turn;
+  c.fillRect(-2, -2, w + 4, h + 4);
+}
+
 function Coke() {
-  const wrap = useMemo(
+  const [label, back] = useMemo(() => {
+    // The printed side covers what can be seen; the rest is plain metal.
+    const half = 1.95;
+    const points = CAN.map(([r, y]) => new Vector2(r, y)).reverse();
+    const front = new LatheGeometry(points, 28, -half, half * 2);
+    const { position, uv } = front.attributes;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, (position.getY(i) - CAN.at(-1)![1]) / (CAN[0][1] - CAN.at(-1)![1]));
+    const picture = decals.add(640, 538, (c, width, height) => {
+      const [w, h] = [500, 420];
+      c.scale(width / w, height / h);
+      aluminium(c, w, h);
+      c.textAlign = "center";
+      c.textBaseline = "alphabetic";
+      const word = (text: string, size: number, x: number, y: number, narrow: number) => {
+        c.save();
+        c.translate(x, y);
+        c.scale(narrow, 1);
+        c.font = `700 ${size}px Georgia, "Times New Roman", serif`;
+        // A hairline of dark and light round the ink, as if pressed into the metal.
+        c.fillStyle = "rgba(255,255,255,.45)";
+        c.fillText(text, 1, 1);
+        c.fillStyle = "#c8102e";
+        c.fillText(text, 0, 0);
+        c.restore();
+      };
+      word("Diet", 58, w * 0.4, h * 0.35, 0.86);
+      word("Coke", 150, w * 0.5, h * 0.66, 0.74);
+      c.strokeStyle = "#4f5358";
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.ellipse(w / 2, h * 0.8, 40, 17, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.fillStyle = "#3f4347";
+      c.font = "700 11px Helvetica, Arial, sans-serif";
+      c.fillText("ZERO", w / 2, h * 0.8 - 1);
+      c.fillText("SUGAR", w / 2, h * 0.8 + 10);
+      // The lettering catches the same light as the metal.
+      c.globalCompositeOperation = "soft-light";
+      const shine = c.createLinearGradient(0, 0, w, 0);
+      ([[0, 0], [0.22, 0.5], [0.36, 0], [0.6, 0.1], [0.7, 0.65], [0.8, 0], [1, 0]] as const).forEach(([at, a]) => shine.addColorStop(at, `rgba(255,255,255,${a})`));
+      c.fillStyle = shine;
+      c.fillRect(0, 0, w, h);
+      c.globalCompositeOperation = "source-over";
+    });
+    return [onSheet(front, picture), new LatheGeometry(points, 16, half, Math.PI * 2 - half * 2)];
+  }, []);
+  // The rolled rim, down to the sunken lid.
+  const rim = useMemo(
     () =>
-      onSheet(
-        new CylinderGeometry(0.0293, 0.0293, 0.09, 24, 1, true, -1.1, 2.2),
-        decals.add(300, 210, (c, w, h) => {
-          c.fillStyle = "#d9dbde";
-          c.fillRect(-2, -2, w + 4, h + 4);
-          c.fillStyle = "#d3122a";
-          c.font = "italic 700 120px Georgia, serif";
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.fillText("coke", w / 2, h / 2, w * 0.92);
-        }),
+      new LatheGeometry(
+        ([[0, 0.1035], [0.0226, 0.1035], [0.0236, 0.1028], [0.0246, 0.1075], [0.0256, 0.1084], [0.0268, 0.1078], [0.0271, 0.1064], [0.0263, 0.1052]] as const)
+          .map(([r, y]) => new Vector2(r, y))
+          .reverse(),
+        28,
       ),
     [],
   );
-  return <mesh geometry={wrap} material={mat.decals} />;
+  return (
+    <group position={[-0.665, 1.414, 0.17]} rotation-y={-0.36}>
+      <mesh geometry={label} material={mat.decals} />
+      <mesh geometry={back} material={mat.steel} />
+      <mesh geometry={rim} material={mat.steel} />
+      {/* The pull tab and the opening it sits behind */}
+      <group position={[0, 0.1042, 0]} rotation-y={0.5}>
+        <mesh material={mat.steel} position={[0, 0.0012, -0.004]} rotation-x={Math.PI / 2} scale={[0.8, 1.15, 1]}>
+          <torusGeometry args={[0.0075, 0.0016, 6, 16]} />
+        </mesh>
+        <Rod m={mat.steel} r={0.0032} h={0.002} at={[0, 0.0012, 0.0045]} sides={12} />
+        <mesh material={mat.darkSteel} position={[0, -0.0004, 0.0125]} rotation-x={Math.PI / 2} scale={[1, 0.75, 1]}>
+          <torusGeometry args={[0.0085, 0.0005, 5, 20]} />
+        </mesh>
+      </group>
+    </group>
+  );
 }
 
 function Cabinet() {
@@ -161,8 +249,17 @@ function DeskTop() {
     s.moveTo(-0.4, 0).lineTo(0.38, 0).lineTo(0.38, 0.36).quadraticCurveTo(0.38, 0.56, 0.16, 0.56).lineTo(-0.4, 0.56).closePath();
     return s;
   }, []);
+  // That end is one solid piece, down to the shelf for the keyboard.
+  const corner = useMemo(() => {
+    const s = new Shape();
+    s.moveTo(0.14, 0).lineTo(0.38, 0).lineTo(0.38, 0.36).quadraticCurveTo(0.38, 0.56, 0.16, 0.56).lineTo(0.14, 0.56).closePath();
+    return s;
+  }, []);
   return (
     <group position={[-0.9, 0, 0]}>
+      <mesh rotation-x={Math.PI / 2} position-y={DESK_Y - 0.035} material={mat.teal}>
+        <extrudeGeometry args={[corner, { depth: 0.085, bevelEnabled: false, curveSegments: 12 }]} />
+      </mesh>
       <mesh rotation-x={Math.PI / 2} position-y={DESK_Y} material={mat.teal}>
         <extrudeGeometry args={[top, { depth: 0.035, bevelEnabled: false, curveSegments: 12 }]} />
       </mesh>
@@ -170,13 +267,16 @@ function DeskTop() {
         <extrudeGeometry args={[top, { depth: 0.025, bevelEnabled: false, curveSegments: 12 }]} />
       </mesh>
       <Box m={mat.plastic} size={[0.3, 0.014, 0.2]} at={[-0.05, DESK_Y - 0.11, 0.42]} />
-      {/* The computer stands well back, on a low plinth under the desk */}
-      <Box m={mat.teal} size={[0.02, 0.6, 0.2]} at={[0.3, 0.32, 0.11]} />
-      <Box m={mat.black} size={[0.21, 0.47, 0.34]} at={[0.14, 0.325, 0.19]} round={0.006} />
-      <Box m={mat.darkSteel} size={[0.17, 0.004, 0.003]} at={[0.14, 0.49, 0.361]} />
-      <Box m={mat.steel} size={[0.012, 0.012, 0.003]} at={[0.215, 0.525, 0.361]} round={0.001} />
-      <Box m={mat.teal} size={[0.4, 0.06, 0.42]} at={[0.13, 0.055, 0.22]} />
-      <Box m={mat.white} size={[0.42, 0.025, 0.46]} at={[0.14, 0.0125, 0.24]} />
+      {/* The computer fills the corner under the desk, from its plinth to the shelf */}
+      <group position={[0.262, 0.34, 0.21]}>
+        <Box m={mat.black} size={[0.215, 0.5, 0.38]} round={0.006} />
+        <Box m={mat.mesh} size={[0.15, 0.44, 0.004]} at={[-0.022, 0, 0.19]} round={0.001} />
+        <Box m={mat.darkSteel} size={[0.003, 0.46, 0.004]} at={[0.062, 0, 0.19]} />
+        <Box m={mat.steel} size={[0.012, 0.012, 0.004]} at={[0.085, 0.215, 0.19]} round={0.001} />
+        <Box m={mat.darkGlass} size={[0.004, 0.42, 0.31]} at={[0.108, 0, 0]} />
+      </group>
+      <Box m={mat.teal} size={[0.34, 0.065, 0.44]} at={[0.21, 0.0575, 0.23]} />
+      <Box m={mat.white} size={[0.36, 0.025, 0.47]} at={[0.225, 0.0125, 0.25]} />
     </group>
   );
 }
