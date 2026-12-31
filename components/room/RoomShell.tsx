@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, DoorOpen, Moon, Sun, Volume2, VolumeX } from "lucide-react";
-import { useSiteTheme } from "@/lib/useSiteTheme";
+import { useTheme } from "@/lib/useTheme";
 import type { Mood } from "./Room";
 import { Loader } from "./Loader";
 import * as sound from "./sound";
@@ -99,7 +99,7 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
   const [held, setHeld] = useState<string | null>(null);
   const [found, setFound] = useState<ReadonlySet<string>>(new Set());
   const [nudges, setNudges] = useState({ chair: 0, guitar: 0 });
-  const [pageDark] = useSiteTheme();
+  const [pageDark] = useTheme();
   const [soundOn, toggleSound] = useSound();
   const page = useRef<HTMLDivElement>(null);
   const tag = useRef<HTMLButtonElement>(null);

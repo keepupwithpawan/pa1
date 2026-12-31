@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { login } from "@/app/session";
-import { useTheme } from "@/lib/useTheme";
+import { syncTheme, useTheme } from "@/lib/useTheme";
 import { Button, Field, PageTitle, Shell, Window, inputClass } from "./ui";
 
 export function Login() {
   const [error, action, pending] = useActionState(login, "");
   const [isDark] = useTheme();
+  // This form goes away on signing in, which is when the saved theme can be read.
+  useEffect(() => () => void syncTheme(), []);
   return (
     <Shell isDark={isDark}>
       <div className="mx-auto flex min-h-[70dvh] max-w-sm flex-col justify-center">

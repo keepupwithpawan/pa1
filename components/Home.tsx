@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Dock } from "./Dock";
 import { ProjectDetail } from "./ProjectDetail";
-import { useSiteTheme } from "../lib/useSiteTheme";
+import { useTheme } from "../lib/useTheme";
 import type { Project, SiteSettings } from "../types";
 
 interface HomeProps {
@@ -14,7 +14,7 @@ interface HomeProps {
 
 export function Home({ projects, settings }: HomeProps) {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
-  const [isDark, toggleTheme] = useSiteTheme();
+  const [isDark, toggleTheme] = useTheme();
 
   const activeProject = projects.find((p) => p.id === activeProjectId);
 

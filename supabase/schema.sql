@@ -26,6 +26,7 @@ create table if not exists public.magazine_pages (
   updated_at timestamptz not null default now()
 );
 
+-- "site" holds the site's text; "theme" holds { "is_dark": true | false }.
 create table if not exists public.site_settings (
   id text primary key,
   data jsonb not null,

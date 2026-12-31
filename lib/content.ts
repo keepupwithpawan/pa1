@@ -47,6 +47,9 @@ async function readRows(table: string, order?: string) {
   return data as any[];
 }
 
+/** The site's own settings; the table also holds the theme. */
+const siteData = (rows: any[] | null) => rows?.find((row) => row.id === "site")?.data;
+
 /** Everything, archived included, for the admin panel. */
 export async function getAllContent() {
   const [projects, pages, settings] = await Promise.all([
@@ -58,7 +61,7 @@ export async function getAllContent() {
     ready: !!(projects && pages && settings),
     projects: (projects ?? []).map(toProject),
     pages: (pages ?? []).map(toPage),
-    settings: { ...SETTINGS, ...settings?.[0]?.data } as SiteSettings,
+    settings: { ...SETTINGS, ...siteData(settings) } as SiteSettings,
   };
 }
 
@@ -88,5 +91,5 @@ export async function getPages() {
 
 export async function getSettings(): Promise<SiteSettings> {
   const rows = await readPublic("site_settings");
-  return { ...SETTINGS, ...rows?.[0]?.data };
+  return { ...SETTINGS, ...siteData(rows) };
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SiteAnalytics } from "../components/SiteAnalytics";
+import { ThemeSync } from "../components/ThemeSync";
+import { THEME_SCRIPT } from "../lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,8 +13,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -34,6 +37,7 @@ export default function RootLayout({
       </head>
       <body>
         {children}
+        <ThemeSync />
         <SiteAnalytics />
       </body>
     </html>
