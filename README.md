@@ -66,6 +66,16 @@ Built by **Pawan Kamat**, a Front End Developer with a keen eye for modern desig
 - `/` and `/magazine`: the public site, filled from Supabase
 - `/admin`: add, edit, reorder and archive projects and magazine pages (password)
 - `/life`: private planner (password)
+- `/events`: event websites for agencies, with four demos at `/events/wedding`, `/events/corporate`, `/events/festival` and `/events/celebration`
+
+## Events section
+
+- **Edit first:** `data/events/site.ts` holds the contact email, WhatsApp number and turnaround
+- **Words and dates:** the other files in `data/events`
+- **Colours and type:** one file per page in `app/events/styles`
+- **Motion:** `components/events/shared/motion.tsx` and `smooth-scroll.tsx` (Lenis). Both switch off for visitors who prefer reduced motion
+- **Styles stay separate:** the portfolio's `app/globals.css` skips the events folders, and `app/events/events.css` loads only under `/events`. Link between the two with a plain `<a>`, not `<Link>`
+- **Photo sources:** `data/events/image-credits.json`
 
 ## Database
 

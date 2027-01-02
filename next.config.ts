@@ -6,6 +6,7 @@ const privatePage = [
 ];
 
 const nextConfig: NextConfig = {
+  images: { qualities: [70, 75, 82] },
   headers: async () => [
     { source: "/life/:path*", headers: privatePage },
     { source: "/admin/:path*", headers: privatePage },

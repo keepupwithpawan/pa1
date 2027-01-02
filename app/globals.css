@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* /events has its own stylesheet (app/events/events.css). */
+@source not "./events";
+@source not "../components/events";
+@source not "../data/events";
+
 /* dark: utilities follow the theme toggle, not the system setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
