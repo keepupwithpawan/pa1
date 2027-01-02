@@ -30,3 +30,6 @@ dist-ssr
 
 # Personal data, not for a public repo
 supabase/life-seed.sql
+
+# Front of House pitch deck, includes agency pricing
+/pitch/
