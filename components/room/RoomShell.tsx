@@ -238,94 +238,94 @@ export function RoomShell({ name, children }: { name: string; children: ReactNod
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-0 z-20">
-        <AnimatePresence>
-          {outside && (
-            <motion.div key="room" {...fade} className="absolute inset-0 text-white">
-              <div className="absolute inset-x-0 top-0 flex items-start justify-between bg-gradient-to-b from-black/50 to-transparent p-5 pb-16 md:p-8 md:pb-20">
-                {closeUp ? (
-                  <button onClick={leave} className={`${roomPill} px-4 py-2.5`}>
-                    <ArrowLeft size={15} />
-                    Step back
-                  </button>
-                ) : (
-                  <p className="font-serif text-2xl italic tracking-wide md:text-3xl">{name}</p>
-                )}
-                <div className="flex gap-2">
-                  {soundButton(`${roomPill} p-3`)}
-                  <button onClick={() => flip("night")} aria-label={mood.night ? "Switch to day" : "Switch to night"} className={`${roomPill} p-3`}>
-                    {mood.night ? <Sun size={16} /> : <Moon size={16} />}
-                  </button>
-                </div>
+      {/* No full-window wrapper here: even with pointer-events off, one lying over
+          the page stops Chrome from scrolling the magazine's 3D pages. */}
+      <AnimatePresence>
+        {outside && (
+          <motion.div key="room" {...fade} className="pointer-events-none absolute inset-0 z-20 text-white">
+            <div className="absolute inset-x-0 top-0 flex items-start justify-between bg-gradient-to-b from-black/50 to-transparent p-5 pb-16 md:p-8 md:pb-20">
+              {closeUp ? (
+                <button onClick={leave} className={`${roomPill} px-4 py-2.5`}>
+                  <ArrowLeft size={15} />
+                  Step back
+                </button>
+              ) : (
+                <p className="font-serif text-2xl italic tracking-wide md:text-3xl">{name}</p>
+              )}
+              <div className="flex gap-2">
+                {soundButton(`${roomPill} p-3`)}
+                <button onClick={() => flip("night")} aria-label={mood.night ? "Switch to day" : "Switch to night"} className={`${roomPill} p-3`}>
+                  {mood.night ? <Sun size={16} /> : <Moon size={16} />}
+                </button>
               </div>
+            </div>
 
-              {/* Written on the curtain, pointing at the monitor */}
-              <button
-                ref={tag}
-                onClick={enter}
-                tabIndex={closeUp ? -1 : 0}
-                aria-hidden={!!closeUp}
-                className={`group pointer-events-auto absolute left-0 top-0 flex cursor-pointer items-end gap-1 pb-1 text-left font-serif italic outline-offset-4 transition-[color,opacity] duration-[2500ms] focus-visible:outline-2 ${
-                  mood.night ? "text-[#fff1da] [text-shadow:0_0_18px_rgba(255,190,110,.55)]" : "text-[#2b2119]"
-                } ${closeUp ? "pointer-events-none! opacity-0 duration-300!" : ""}`}
-              >
-                <svg viewBox="0 0 46 46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="w-9 shrink-0 transition-transform duration-300 group-hover:-translate-x-1 md:w-11">
-                  <motion.path d="M44 8C30 6 14 16 4 41" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.9, duration: 0.9 }} />
-                  <motion.path d="M3 29 4 41 14 35" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.7, duration: 0.4 }} />
-                </svg>
-                <span className="mb-5 w-min text-[25px] leading-[1.02] underline decoration-transparent decoration-1 underline-offset-4 transition-[text-decoration-color] duration-300 group-hover:decoration-current md:mb-6 md:text-[33px]">
-                  Explore my&nbsp;projects
-                </span>
-              </button>
+            {/* Written on the curtain, pointing at the monitor */}
+            <button
+              ref={tag}
+              onClick={enter}
+              tabIndex={closeUp ? -1 : 0}
+              aria-hidden={!!closeUp}
+              className={`group pointer-events-auto absolute left-0 top-0 flex cursor-pointer items-end gap-1 pb-1 text-left font-serif italic outline-offset-4 transition-[color,opacity] duration-[2500ms] focus-visible:outline-2 ${
+                mood.night ? "text-[#fff1da] [text-shadow:0_0_18px_rgba(255,190,110,.55)]" : "text-[#2b2119]"
+              } ${closeUp ? "pointer-events-none! opacity-0 duration-300!" : ""}`}
+            >
+              <svg viewBox="0 0 46 46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="w-9 shrink-0 transition-transform duration-300 group-hover:-translate-x-1 md:w-11">
+                <motion.path d="M44 8C30 6 14 16 4 41" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.9, duration: 0.9 }} />
+                <motion.path d="M3 29 4 41 14 35" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.7, duration: 0.4 }} />
+              </svg>
+              <span className="mb-5 w-min text-[25px] leading-[1.02] underline decoration-transparent decoration-1 underline-offset-4 transition-[text-decoration-color] duration-300 group-hover:decoration-current md:mb-6 md:text-[33px]">
+                Explore my&nbsp;projects
+              </span>
+            </button>
 
-              {/* Hidden finds, reachable from the keyboard too */}
-              {!closeUp &&
-                LOOKS.map(([to, label]) => (
-                  <button key={to} onClick={() => act({ go: to })} className={`${roomPill} sr-only bottom-20 left-5 px-4 py-2.5 focus:not-sr-only focus:absolute!`}>
-                    {label}
-                  </button>
-                ))}
+            {/* Hidden finds, reachable from the keyboard too */}
+            {!closeUp &&
+              LOOKS.map(([to, label]) => (
+                <button key={to} onClick={() => act({ go: to })} className={`${roomPill} sr-only bottom-20 left-5 px-4 py-2.5 focus:not-sr-only focus:absolute!`}>
+                  {label}
+                </button>
+              ))}
 
-              <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-center md:p-7 md:pt-20" aria-live="polite">
-                {curio ? (
-                  <motion.div key={curio.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-                    <p className="font-serif text-2xl italic md:text-3xl">{curio.title}</p>
-                    {curio.note && <p className="mt-1 text-[14px] text-white/85">{curio.note}</p>}
-                  </motion.div>
-                ) : (
-                  <p className="text-[13px] text-white/85">
-                    {closeUp ? CLOSE_UPS[closeUp].hint : "Drag to look around. Almost everything does something."}
-                  </p>
-                )}
-                {found.size > 0 && (
-                  <p className="mt-1 text-[12px] text-white/70">
-                    {found.size} of {TOTAL} little things found
-                  </p>
-                )}
-                {!closeUp && (
-                  <a
-                    href="https://archive.org/details/rec_mobilemic19_2022_02_23_22_23_16"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="pointer-events-auto mt-1 text-[11px] text-white/60 underline-offset-2 hover:text-white hover:underline"
-                  >
-                    City recordings by Sukanta Majumdar, CC BY-SA 3.0, edited
-                  </a>
-                )}
-              </div>
-            </motion.div>
-          )}
-          {settled && !failed && (
-            <motion.div key="page" {...fade} className="absolute left-4 top-4 flex gap-2">
-              <button onClick={leave} disabled={view !== "page"} aria-label="Back to my room" className={`${pagePill} p-2.5 md:px-4 md:py-2`}>
-                <DoorOpen size={16} />
-                <span className="hidden md:inline">{view === "page" ? "Back to my room" : "Opening the room"}</span>
-              </button>
-              {soundButton(`${pagePill} p-2.5`)}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-center md:p-7 md:pt-20" aria-live="polite">
+              {curio ? (
+                <motion.div key={curio.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+                  <p className="font-serif text-2xl italic md:text-3xl">{curio.title}</p>
+                  {curio.note && <p className="mt-1 text-[14px] text-white/85">{curio.note}</p>}
+                </motion.div>
+              ) : (
+                <p className="text-[13px] text-white/85">
+                  {closeUp ? CLOSE_UPS[closeUp].hint : "Drag to look around. Almost everything does something."}
+                </p>
+              )}
+              {found.size > 0 && (
+                <p className="mt-1 text-[12px] text-white/70">
+                  {found.size} of {TOTAL} little things found
+                </p>
+              )}
+              {!closeUp && (
+                <a
+                  href="https://archive.org/details/rec_mobilemic19_2022_02_23_22_23_16"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pointer-events-auto mt-1 text-[11px] text-white/60 underline-offset-2 hover:text-white hover:underline"
+                >
+                  City recordings by Sukanta Majumdar, CC BY-SA 3.0, edited
+                </a>
+              )}
+            </div>
+          </motion.div>
+        )}
+        {settled && !failed && (
+          <motion.div key="page" {...fade} className="pointer-events-none absolute left-4 top-4 z-20 flex gap-2">
+            <button onClick={leave} disabled={view !== "page"} aria-label="Back to my room" className={`${pagePill} p-2.5 md:px-4 md:py-2`}>
+              <DoorOpen size={16} />
+              <span className="hidden md:inline">{view === "page" ? "Back to my room" : "Opening the room"}</span>
+            </button>
+            {soundButton(`${pagePill} p-2.5`)}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence initial={false} onExitComplete={() => setOpen(true)}>
         {loading && <Loader key="loader" name={name} progress={progress} ready={ready} onLit={() => setLit(true)} onSkip={enter} />}

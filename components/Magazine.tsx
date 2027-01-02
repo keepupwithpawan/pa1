@@ -8,7 +8,6 @@ import {
   useTransform,
   useMotionValue,
   AnimatePresence,
-  animate,
 } from "framer-motion";
 import type { Block, MagazinePage, PageContent, TileSize } from "../types";
 
@@ -27,196 +26,6 @@ function cdnImg(url: string): string {
     "/image/upload/",
     "/image/upload/w_900,q_auto,f_auto/",
   );
-}
-
-// The handwritten note's content lives in one place so the tucked-in copy and
-// the focused, centered copy stay identical.
-function NoteContent({ className = "" }: { className?: string }) {
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <p
-        className={`leading-relaxed text-[#1f2d24] text-center ${className}`}
-        style={{ fontFamily: '"Shadows Into Light", cursive' }}
-      >
-        Thank you for reading!
-      </p>
-      <img
-        src="/assets/doggie.png"
-        alt=""
-        draggable={false}
-        className="w-16 h-16 md:w-24 md:h-24 object-contain pointer-events-none"
-      />
-      <p
-        className="text-2xl text-[#1f2d24] text-center"
-        style={{ fontFamily: '"Shadows Into Light", cursive' }}
-      >
-        with love pa1.
-      </p>
-    </div>
-  );
-}
-
-// One spring drives the note's shared-layout morph in BOTH directions, so
-// tucking it back is the exact reverse of pulling it out.
-const NOTE_MORPH = { type: "spring" as const, stiffness: 200, damping: 26 };
-
-function EnvelopeCard() {
-  // All three envelope images share one 1844x2304 canvas, so stacking them
-  // full-size lines the flap, note opening and pocket up perfectly.
-  const ENV_W = 1844;
-  const ENV_H = 2304;
-  // The note slides vertically between two states:
-  //   y = REST_HIDDEN (0)  → tucked inside, only a lip showing above the opening
-  //   y = PULLED_OUT       → dragged fully up and out of the envelope
-  const REST_HIDDEN = 0;
-  const PULLED_OUT = -300;
-
-  const y = useMotionValue(REST_HIDDEN);
-  // `focused` drives the centered, blurred-background reveal. While focused the
-  // tucked-in note is hidden so it doesn't double up with the centered copy.
-  const [focused, setFocused] = useState(false);
-
-  // The note's shadow deepens as it's dragged out for a lift-off feel.
-  const noteShadow = useTransform(
-    y,
-    [REST_HIDDEN, PULLED_OUT],
-    ["0 4px 10px rgba(0,0,0,0.12)", "0 28px 50px rgba(0,0,0,0.28)"],
-  );
-
-  // Tuck the note back in — the exact reverse of pulling it out. First unfocus
-  // so the in-envelope note (which sits BEHIND the front pocket) reappears at the
-  // pulled-out position, then slide it DOWN through the opening into rest, so it
-  // visibly disappears into the slot from the top rather than just shrinking.
-  // `returning` is true while the note is morphing center→opening on its way
-  // back in. Once that morph completes we slide it DOWN into the slot.
-  const [returning, setReturning] = useState(false);
-
-  const tuckBack = () => {
-    y.set(PULLED_OUT);
-    setReturning(true);
-    setFocused(false);
-  };
-
-  return (
-    <div className="w-full h-full flex flex-col justify-center items-center bg-[#fcfbf9] text-black px-6 select-none overflow-hidden">
-      {/* Envelope assembly — three stacked layers sharing one canvas:
-          1. envelope-top.png   (open flap)   → BEHIND the note   (z-0)
-          2. the note                          → MIDDLE            (z-10)
-          3. envelope-bottom.png (front pocket) → IN FRONT of note (z-20)
-          so the note is genuinely tucked inside and emerges from the opening. */}
-      <div
-        className="relative"
-        style={{
-          width: `min(${ENV_W / 4.2}px, 62vw)`,
-          aspectRatio: `${ENV_W} / ${ENV_H}`,
-        }}
-      >
-        {/* 1. Open flap (behind everything) */}
-        <img
-          src="/assets/envelope-top.png"
-          alt=""
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-contain z-0 pointer-events-none"
-        />
-
-        {/* 2. Note — tucked between the flap and the pocket. Anchored from its
-            BOTTOM so the body grows UPWARD and stays contained; at rest only a
-            small lip peeks above the pocket opening. Dragging UP past halfway
-            hands off to the focused, centered reveal below. */}
-        {!focused && (
-          <motion.div
-            className="absolute left-1/2 -translate-x-1/2 z-10 cursor-grab active:cursor-grabbing"
-            style={{
-              y,
-              bottom: "30%",
-              width: "60%",
-              // Claim this touch entirely so the parent x-swipe handler never
-              // sees it — prevents fast upward drags from triggering prev/next.
-              touchAction: "none",
-            }}
-            drag="y"
-            dragConstraints={{ top: PULLED_OUT, bottom: REST_HIDDEN }}
-            dragElastic={0.05}
-            onDragStart={(e) => e.stopPropagation()}
-            onDragEnd={(e) => {
-              e.stopPropagation();
-              // Pulled past halfway → lift it out into the centered focus view.
-              if (y.get() < PULLED_OUT / 2) {
-                setFocused(true);
-              } else {
-                animateNote(y, REST_HIDDEN);
-              }
-            }}
-            whileTap={{ cursor: "grabbing" }}
-          >
-            <motion.div
-              layoutId="envelope-note"
-              className="bg-[#fdf6b2] px-4 md:px-8 pt-3 md:pt-4 pb-5 md:pb-7"
-              style={{ rotate: -1.4, boxShadow: noteShadow }}
-              transition={NOTE_MORPH}
-              onLayoutAnimationComplete={() => {
-                if (returning) {
-                  setReturning(false);
-                  animateNote(y, REST_HIDDEN);
-                }
-              }}
-            >
-              <NoteContent className="text-base md:text-2xl" />
-            </motion.div>
-          </motion.div>
-        )}
-
-        {/* 3. Front pocket (in front of the note's lower half). Drags pass
-            through to the note above via pointer-events-none. */}
-        <img
-          src="/assets/envelope-bottom.png"
-          alt="Envelope"
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-contain z-20 pointer-events-none"
-        />
-      </div>
-
-      {/* Backdrop blur — only the blur lives in AnimatePresence so it can fade.
-          Clicking it tucks the note back. */}
-      <AnimatePresence>
-        {focused && (
-          <motion.div
-            className="fixed inset-0 z-[100] bg-black/30 backdrop-blur-md pointer-events-auto cursor-pointer"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={tuckBack}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Focused note — kept OUTSIDE AnimatePresence and gated only by `focused`
-          so it mounts/unmounts in the SAME render as the tucked-in card. That
-          lets the shared layoutId morph the note both ways with one spring, so
-          tucking back is the exact reverse of the pull-out. */}
-      {focused && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 pointer-events-none">
-          <motion.div
-            layoutId="envelope-note"
-            className="bg-[#fdf6b2] px-8 py-10 md:px-14 md:py-16 cursor-default pointer-events-auto"
-            style={{ boxShadow: "0 30px 70px rgba(0,0,0,0.35)" }}
-            initial={{ rotate: -1.4 }}
-            animate={{ rotate: 0 }}
-            transition={NOTE_MORPH}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <NoteContent className="text-xl md:text-4xl" />
-          </motion.div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// Eased spring-snap for the note using framer-motion's imperative animate.
-function animateNote(y: ReturnType<typeof useMotionValue<number>>, to: number) {
-  animate(y, to, { type: "spring", stiffness: 260, damping: 30 });
 }
 
 function GhostImage({ src, alt }: { src: string; alt: string }) {
@@ -384,13 +193,14 @@ export function PageBody({ content }: { content: PageContent }) {
 
 // After the first page, odd positions sit on the right and turn forwards;
 // even positions are the backs of sheets and turn backwards.
-function toComponent(page: MagazinePage, index: number): React.FC<PageProps> {
+function toComponent(page: MagazinePage, index: number, all: MagazinePage[]): React.FC<PageProps> {
   return ({ next, prev }) => {
     const isRight = index % 2 === 1;
+    const isLast = index === all.length - 1;
     return (
       <div className="w-full h-full relative">
         <PageBody content={page.content} />
-        {index > 0 && (
+        {index > 0 && !(isRight && isLast) && (
           <button
             onClick={isRight ? next : prev}
             className={`hidden md:block absolute bottom-8 ${isRight ? "right-8" : "left-8"} z-10 px-6 py-2 bg-accent text-white hover:opacity-80 transition-all duration-300 cursor-pointer`}
@@ -407,10 +217,6 @@ const BLANK_PAGE: MagazinePage = {
   id: "blank",
   content: { kind: "article", blocks: [] },
 };
-
-/* The interactive envelope is the magazine's finale. On desktop it is rendered
-   as a standalone full-page overlay (NOT part of the fold/flip sheet system);
-   on mobile it is appended as its own full-screen page. */
 
 // ────────────────────────────────────────────────────────────
 
@@ -582,32 +388,18 @@ export function Magazine({ pages }: { pages: MagazinePage[] }) {
     while (padded.length < 2 || padded.length % 2) padded.push(BLANK_PAGE);
     return padded.map(toComponent);
   }, [pages]);
-  const mobilePages = useMemo(
-    () => [...pages.map(toComponent), EnvelopeCard],
-    [pages],
-  );
+  const mobilePages = useMemo(() => pages.map(toComponent), [pages]);
 
   const [currentSpread, setCurrentSpread] = useState(0);
-  // The envelope finale is a standalone full-page overlay, not a folded sheet.
-  const [showEnvelope, setShowEnvelope] = useState(false);
 
   const maxSpreads = Math.floor((bookPages.length - 1) / 2);
 
   const next = () => {
-    if (currentSpread < maxSpreads) {
-      setCurrentSpread((c) => c + 1);
-    } else {
-      // Past the last spread → reveal the envelope finale.
-      setShowEnvelope(true);
-    }
+    if (currentSpread < maxSpreads) setCurrentSpread((c) => c + 1);
   };
 
   const prev = () => {
-    if (showEnvelope) {
-      setShowEnvelope(false);
-    } else if (currentSpread > 0) {
-      setCurrentSpread((c) => c - 1);
-    }
+    if (currentSpread > 0) setCurrentSpread((c) => c - 1);
   };
 
   // Convert linear array of pages into 3D physical sheets (front/back mapping)
@@ -664,28 +456,6 @@ export function Magazine({ pages }: { pages: MagazinePage[] }) {
             ))}
           </div>
         </div>
-
-        {/* Envelope finale — full-page overlay, NOT folded into the spread. */}
-        <AnimatePresence>
-          {showEnvelope && (
-            <motion.div
-              key="envelope-finale"
-              className="absolute inset-0 z-[60]"
-              initial={{ opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.04 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <EnvelopeCard />
-              <button
-                onClick={prev}
-                className="absolute bottom-8 left-8 z-10 px-6 py-2 bg-accent text-white hover:opacity-80 transition-all duration-300 cursor-pointer"
-              >
-                Previous Page
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </main>
     </>
   );
