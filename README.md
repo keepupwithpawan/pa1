@@ -75,6 +75,7 @@ Built by **Pawan Kamat**, a Front End Developer with a keen eye for modern desig
 - **Colours and type:** one file per page in `app/events/styles`
 - **Motion:** `components/events/shared/motion.tsx` and `smooth-scroll.tsx` (Lenis). Both switch off for visitors who prefer reduced motion
 - **Styles stay separate:** the portfolio's `app/globals.css` skips the events folders, and `app/events/events.css` loads only under `/events`. Link between the two with a plain `<a>`, not `<Link>`
+- **Logo:** `components/events/shared/logo.tsx` on the site, `app/events/icon.svg` and `apple-icon.png` for the favicon, and ready-made files in `public/events/brand`
 - **Photo sources:** `data/events/image-credits.json`
 
 ## Database

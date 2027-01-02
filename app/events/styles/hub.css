@@ -13,6 +13,13 @@ body:has(.hub) { background: #e8e4f0; }
 .hub .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-thickness .2s; }
 .hub .link:hover { text-decoration-thickness: 3px; }
 
+.foh { display: block; width: auto; flex: none; overflow: visible; }
+.foh-ink { fill: var(--ink); } .foh-door { fill: var(--accent); transform-box: fill-box; transform-origin: left; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: no-preference) {
+  .foh-door { animation: foh-shut 1s .5s cubic-bezier(.2,.8,.2,1) backwards; } .foh:hover .foh-door { transform: scaleX(.28) skewY(9deg); }
+}
+@keyframes foh-shut { from { transform: scaleX(.05) skewY(12deg); } }
+
 /* The four things a guest would hold */
 .keepsakes { position: relative; container-type: inline-size; aspect-ratio: 100 / 37; margin-top: clamp(2rem, 4vw, 3.5rem); }
 .keep-layer { position: absolute; inset: 0; pointer-events: none; } .keep-layer .keep { pointer-events: auto; }

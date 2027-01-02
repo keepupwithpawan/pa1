@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Needle } from "@/components/events/corporate/needle";
 import { Inbox, Ruler, Sentence, Showcase, YourName } from "@/components/events/hub/scenes";
+import { Logo } from "@/components/events/shared/logo";
 import { Drift, Reveal, Rise } from "@/components/events/shared/motion";
 import { Umbrella } from "@/components/events/shared/umbrella";
 import { hub } from "@/data/events/hub";
@@ -23,7 +24,7 @@ export default function Hub() {
   return (
     <div className={`theme hub ${fonts}`} style={{ "--ff-body": "var(--ff-display)" } as React.CSSProperties}>
       <header className="wrap flex items-center justify-between gap-4 py-5">
-        <p className="leading-tight"><span className="text-xl font-semibold tracking-tight">{site.name}</span><br />by {site.owner}</p>
+        <div className="flex items-end gap-4"><Logo className="h-11 md:h-13" /><p className="hidden leading-none md:block">by {site.owner}</p></div>
         <nav aria-label="Main" className="flex items-center gap-6">
           <a href="#demos" className="link hidden py-2 md:inline">Demos</a>
           <a href="#agencies" className="link hidden py-2 md:inline">For agencies</a>
@@ -113,8 +114,8 @@ export default function Hub() {
         </section>
       </main>
 
-      <footer className="wrap flex flex-col gap-3 py-8 md:flex-row md:justify-between">
-        <p>{site.name} by {site.owner}. {site.location}.</p>
+      <footer className="wrap flex flex-col gap-3 py-8 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col items-start gap-4"><Logo className="h-16" /><p>By {site.owner}. {site.location}.</p></div>
         <p className="max-w-[60ch]">{hub.note}</p>
       </footer>
     </div>
